@@ -1,0 +1,15 @@
+# Finales de línea: git guarda texto con LF y cada sistema lo convierte al hacer checkout.
+* text=auto
+
+# Notebooks: borra outputs y metadatos volátiles al hacer commit (ver CONTRIBUTING.md).
+# Requiere que cada persona ejecute una vez: nbstripout --install
+*.ipynb filter=nbstripout
+*.ipynb diff=ipynb
+
+# Binarios: nunca intentar fusionarlos ni convertir finales de línea.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.xlsx binary
+*.docx binary
+*.pdf binary
