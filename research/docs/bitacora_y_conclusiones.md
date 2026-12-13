@@ -88,6 +88,27 @@ corregir ese sesgo por lote, no de mejorar el modelo individual.
 **Otros datos útiles.** 150 de 170 ejemplares tienen al menos una imagen completa (DB1 18/22,
 DB2 49/58, DB3 43/50, DB4 20/20, DB5 20/20): es el n máximo para la etapa visual F0.5.9.
 
+### 2026-12-13 — 02_regresion preparado
+- Creado `notebooks/02_regresion.ipynb` (F0.5.4), sin salidas. Se probó dos veces en una copia fuera del
+  proyecto: corre de principio a fin en unos 3 minutos, sin errores, y la partición y la selección de
+  modelos salen idénticas en las dos ejecuciones.
+- Diseño (según la guía, pág. 6 y 8, y las conclusiones del 01):
+  - Partición fija: 25 % de los 170 ejemplares como test final, estratificado por DB, semilla 42 →
+    `data/processed/particiones.csv` (la reutilizará el notebook 03). Si el archivo ya existe, solo se
+    comprueba que coincide; nunca se sobrescribe con una partición distinta.
+  - Modelos: media, lineal, alométrico (log-log + corrección de Duan), SVR, Random Forest y LightGBM.
+    Los hiperparámetros se eligen con CV interna dentro de cada entrenamiento.
+  - Evaluación: CV 5 × 5 en desarrollo, estratificada por DB, con comprobación de que no se cruza ningún
+    `specimen_id`. M1 y M2 se eligen por el MAE en gramos con la regla de un error estándar (a igualdad
+    práctica, el modelo más sencillo), y la elección se guarda antes de mirar el test.
+  - Análisis: sesgo por DB de un modelo global (hipótesis M3/M4), E01_148 vs E02 pareado (valor del
+    cefalotórax), sensibilidad a atípicos (excluidos solo del entrenamiento, con el criterio recalculado
+    en cada pliegue) y transferencia entre DB (con el rango central p5–p95 para no esconder la extrapolación).
+- Aviso de método detectado en la prueba: el modelo lineal puede predecir pesos negativos para el
+  ejemplar de 4 cm. El notebook los cuenta (`pred ≤ 0`); hay que decidirlo antes de la conciliación en 03.
+  La regla de selección no se cambió tras ver los resultados de prueba.
+- Pendiente: ejecución oficial y respuestas a la sección 10 del notebook.
+
 ---
 
 ## Conclusiones (completar al final)
