@@ -1,0 +1,330 @@
+{
+  "notebook": "02_regresion",
+  "seed": 42,
+  "test_size": 0.25,
+  "particion": "train_test_split estratificado por DB sobre los 170 specimen_id (data/processed/particiones.csv)",
+  "cv_externa": "RepeatedStratifiedKFold(5 pliegues × 5 repeticiones), estratificada por DB, solo dev",
+  "cv_interna": "KFold(3, shuffle) dentro del entrenamiento; métrica MAE",
+  "experimentos": {
+    "E01": {
+      "filtro": "in_e01",
+      "features": [
+        "length_cm"
+      ]
+    },
+    "E01_148": {
+      "filtro": "in_e02",
+      "features": [
+        "length_cm"
+      ]
+    },
+    "E02": {
+      "filtro": "in_e02",
+      "features": [
+        "length_cm",
+        "cephalothorax_cm"
+      ]
+    }
+  },
+  "modelos": {
+    "media": {
+      "complejidad": 0,
+      "grid": null
+    },
+    "lineal": {
+      "complejidad": 1,
+      "grid": null
+    },
+    "alometrico": {
+      "complejidad": 2,
+      "grid": null
+    },
+    "svr": {
+      "complejidad": 3,
+      "grid": {
+        "regressor__svr__C": [
+          1,
+          10,
+          100
+        ],
+        "regressor__svr__gamma": [
+          "scale",
+          0.1,
+          1.0
+        ],
+        "regressor__svr__epsilon": [
+          0.05,
+          0.1,
+          0.3
+        ]
+      }
+    },
+    "random_forest": {
+      "complejidad": 4,
+      "grid": {
+        "min_samples_leaf": [
+          1,
+          3,
+          5,
+          10
+        ],
+        "max_depth": [
+          null,
+          4
+        ]
+      }
+    },
+    "lightgbm": {
+      "complejidad": 5,
+      "grid": {
+        "num_leaves": [
+          4,
+          8
+        ],
+        "min_child_samples": [
+          5,
+          10,
+          20
+        ]
+      }
+    }
+  },
+  "candidatos_M1": [
+    "lineal",
+    "alometrico"
+  ],
+  "candidatos_M2": [
+    "alometrico",
+    "svr",
+    "random_forest",
+    "lightgbm"
+  ],
+  "seleccion": {
+    "regla": "menor MAE medio en CV dev; entre los que no superan mejor + 1 EE se elige el más sencillo",
+    "fecha": "2026-12-13T13:03:55",
+    "experimentos": {
+      "E01": {
+        "M1": "lineal",
+        "M2": "random_forest",
+        "detalle_M1": {
+          "elegido": "lineal",
+          "mejor_mae": "lineal",
+          "mae_mejor": 2.6923,
+          "umbral_1se": 2.6978,
+          "elegibles": [
+            "lineal"
+          ]
+        },
+        "detalle_M2": {
+          "elegido": "random_forest",
+          "mejor_mae": "random_forest",
+          "mae_mejor": 2.1321,
+          "umbral_1se": 2.1448,
+          "elegibles": [
+            "random_forest"
+          ]
+        }
+      },
+      "E01_148": {
+        "M1": "alometrico",
+        "M2": "svr",
+        "detalle_M1": {
+          "elegido": "alometrico",
+          "mejor_mae": "alometrico",
+          "mae_mejor": 1.9404,
+          "umbral_1se": 1.9532,
+          "elegibles": [
+            "alometrico"
+          ]
+        },
+        "detalle_M2": {
+          "elegido": "svr",
+          "mejor_mae": "random_forest",
+          "mae_mejor": 1.8038,
+          "umbral_1se": 1.818,
+          "elegibles": [
+            "svr",
+            "random_forest"
+          ]
+        }
+      },
+      "E02": {
+        "M1": "alometrico",
+        "M2": "svr",
+        "detalle_M1": {
+          "elegido": "alometrico",
+          "mejor_mae": "alometrico",
+          "mae_mejor": 1.9962,
+          "umbral_1se": 2.0137,
+          "elegibles": [
+            "alometrico"
+          ]
+        },
+        "detalle_M2": {
+          "elegido": "svr",
+          "mejor_mae": "svr",
+          "mae_mejor": 1.7319,
+          "umbral_1se": 1.758,
+          "elegibles": [
+            "svr"
+          ]
+        }
+      }
+    }
+  },
+  "atipicos": "log-log por procedencia, z robusta MAD > 3.5, recalculado en cada pliegue (solo entrenamiento)",
+  "chequeos_fuga": [
+    {
+      "experimento": "E01",
+      "variante": "completo",
+      "pliegues_sin_cruce": 25
+    },
+    {
+      "experimento": "E01_148",
+      "variante": "completo",
+      "pliegues_sin_cruce": 25
+    },
+    {
+      "experimento": "E02",
+      "variante": "completo",
+      "pliegues_sin_cruce": 25
+    },
+    {
+      "experimento": "E01",
+      "variante": "sin_atipicos_train",
+      "pliegues_sin_cruce": 25,
+      "atipicos_excluidos_por_pliegue_media": 1.96
+    },
+    {
+      "experimento": "E01_148",
+      "variante": "sin_atipicos_train",
+      "pliegues_sin_cruce": 25,
+      "atipicos_excluidos_por_pliegue_media": 1.0
+    },
+    {
+      "experimento": "E02",
+      "variante": "sin_atipicos_train",
+      "pliegues_sin_cruce": 25,
+      "atipicos_excluidos_por_pliegue_media": 1.0
+    }
+  ],
+  "ajustes_finales_en_dev": {
+    "E01/media": {
+      "params": {}
+    },
+    "E01/lineal": {
+      "params": {}
+    },
+    "E01/alometrico": {
+      "params": {},
+      "intercepto_log": -4.781484825663558,
+      "coef_log": [
+        3.3561226328401648
+      ],
+      "a": 0.008383541623534073,
+      "smearing": 1.0104145571897496,
+      "predictores": [
+        "length_cm"
+      ]
+    },
+    "E01/svr": {
+      "params": {
+        "regressor__svr__C": 100,
+        "regressor__svr__epsilon": 0.05,
+        "regressor__svr__gamma": 0.1
+      }
+    },
+    "E01/random_forest": {
+      "params": {
+        "max_depth": 4,
+        "min_samples_leaf": 1
+      }
+    },
+    "E01/lightgbm": {
+      "params": {
+        "min_child_samples": 5,
+        "num_leaves": 4
+      }
+    },
+    "E01_148/media": {
+      "params": {}
+    },
+    "E01_148/lineal": {
+      "params": {}
+    },
+    "E01_148/alometrico": {
+      "params": {},
+      "intercepto_log": -5.169486149015118,
+      "coef_log": [
+        3.534389967687042
+      ],
+      "a": 0.005687490591119377,
+      "smearing": 1.0073462508358773,
+      "predictores": [
+        "length_cm"
+      ]
+    },
+    "E01_148/svr": {
+      "params": {
+        "regressor__svr__C": 100,
+        "regressor__svr__epsilon": 0.05,
+        "regressor__svr__gamma": 0.1
+      }
+    },
+    "E01_148/random_forest": {
+      "params": {
+        "max_depth": 4,
+        "min_samples_leaf": 3
+      }
+    },
+    "E01_148/lightgbm": {
+      "params": {
+        "min_child_samples": 5,
+        "num_leaves": 4
+      }
+    },
+    "E02/media": {
+      "params": {}
+    },
+    "E02/lineal": {
+      "params": {}
+    },
+    "E02/alometrico": {
+      "params": {},
+      "intercepto_log": -5.436036950882324,
+      "coef_log": [
+        4.0564054301176125,
+        -0.8082620953123225
+      ],
+      "a": 0.004356714978585378,
+      "smearing": 1.0061446339920126,
+      "predictores": [
+        "length_cm",
+        "cephalothorax_cm"
+      ]
+    },
+    "E02/svr": {
+      "params": {
+        "regressor__svr__C": 10,
+        "regressor__svr__epsilon": 0.05,
+        "regressor__svr__gamma": 0.1
+      }
+    },
+    "E02/random_forest": {
+      "params": {
+        "max_depth": 4,
+        "min_samples_leaf": 3
+      }
+    },
+    "E02/lightgbm": {
+      "params": {
+        "min_child_samples": 10,
+        "num_leaves": 4
+      }
+    }
+  },
+  "bootstrap": {
+    "n": 2000,
+    "tipo": "percentil, remuestreo de ejemplares"
+  }
+}

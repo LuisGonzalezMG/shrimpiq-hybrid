@@ -1,0 +1,73 @@
+{
+  "regla": "menor MAE medio en CV dev; entre los que no superan mejor + 1 EE se elige el más sencillo",
+  "fecha": "2026-12-13T13:03:55",
+  "experimentos": {
+    "E01": {
+      "M1": "lineal",
+      "M2": "random_forest",
+      "detalle_M1": {
+        "elegido": "lineal",
+        "mejor_mae": "lineal",
+        "mae_mejor": 2.6923,
+        "umbral_1se": 2.6978,
+        "elegibles": [
+          "lineal"
+        ]
+      },
+      "detalle_M2": {
+        "elegido": "random_forest",
+        "mejor_mae": "random_forest",
+        "mae_mejor": 2.1321,
+        "umbral_1se": 2.1448,
+        "elegibles": [
+          "random_forest"
+        ]
+      }
+    },
+    "E01_148": {
+      "M1": "alometrico",
+      "M2": "svr",
+      "detalle_M1": {
+        "elegido": "alometrico",
+        "mejor_mae": "alometrico",
+        "mae_mejor": 1.9404,
+        "umbral_1se": 1.9532,
+        "elegibles": [
+          "alometrico"
+        ]
+      },
+      "detalle_M2": {
+        "elegido": "svr",
+        "mejor_mae": "random_forest",
+        "mae_mejor": 1.8038,
+        "umbral_1se": 1.818,
+        "elegibles": [
+          "svr",
+          "random_forest"
+        ]
+      }
+    },
+    "E02": {
+      "M1": "alometrico",
+      "M2": "svr",
+      "detalle_M1": {
+        "elegido": "alometrico",
+        "mejor_mae": "alometrico",
+        "mae_mejor": 1.9962,
+        "umbral_1se": 2.0137,
+        "elegibles": [
+          "alometrico"
+        ]
+      },
+      "detalle_M2": {
+        "elegido": "svr",
+        "mejor_mae": "svr",
+        "mae_mejor": 1.7319,
+        "umbral_1se": 1.758,
+        "elegibles": [
+          "svr"
+        ]
+      }
+    }
+  }
+}
