@@ -32,7 +32,7 @@ Subir `research/` a Drive, instalar `requirements.txt` y definir la variable de 
 |---|---|
 | Descarga dataset V2 | hecho: 5 Excel en `data/raw/` (13/12/2026) |
 | 01_exploracion | **hecho** (13/12/2026) · conclusiones en `docs/bitacora_y_conclusiones.md` |
-| 02_regresion | pendiente |
+| 02_regresion | preparado y probado en copia aparte (13/12/2026); falta la ejecución oficial (~3 min) |
 | 03_hibrido_selectivo | pendiente |
 | Resumen 1–2 páginas | pendiente |
 
