@@ -279,6 +279,37 @@ azar. Pero el ahorro de pesajes es modesto mientras el error individual sea de �
 3. Obtener un peso agregado real con un mini-dataset propio de bandejas con regla y peso total.
 4. Usar la regla de pesaje con un nivel de intervalo acordado con el usuario (el 50 % equilibra pesajes y errores).
 
+### 2026-12-13 — 04_eda_imagenes preparado
+- Imágenes del dataset descomprimidas en `data/raw/DATASET/` (fuera de git). Inventario comprobado al listar:
+  490 / 2.002 / 1.719 / 635 / 661 = 5.507 fotos, igual que el artículo; los 170 ejemplares tienen fotos.
+  Un nombre no estándar: `DB1/S20_20.png` (S mayúscula).
+- Datos del artículo del dataset (Data in Brief 2024) que condicionan el análisis:
+  - 640 × 480 px; webcam Logitech C920 en DB3 y cámara Raspberry Pi HQ en las demás.
+  - Un camarón por foto, en un recipiente con 10 cm de agua (de estanque en DB1, turbia).
+  - Más de 20 fotos automáticas por ejemplar, cada 1–2 s.
+  - **Sin referencia de escala ni altura de cámara declarada. Sin anotaciones.**
+  - DB5 se fotografió de noche; los camarones de DB4/DB5 estaban total o parcialmente muertos.
+- Creado `notebooks/04_eda_imagenes.ipynb` a partir de lo que propuso el equipo (desenfoque, iluminación,
+  resolución mínima, duplicados y si el camarón sirve):
+  - inventario;
+  - medidas de calidad;
+  - segmentación clásica sin entrenamiento (fondo local + umbral robusto), revisada con hojas de contacto;
+  - duplicados exactos y casi iguales, incluido el caso DB4_S4 / DB4_S6;
+  - marcas por imagen;
+  - comparación con `COMPLETE SHRIMP IMAGES`;
+  - comprobación de escala px ↔ cm por DB (solo `dev`);
+  - ejemplares que conservan fotos aptas;
+  - muestra de 200 fotos para etiquetado manual a ciegas, con medida de acuerdo.
+- Decisiones:
+  - Sin dependencias nuevas (Pillow y SciPy ya estaban instaladas).
+  - Umbrales provisionales: no se calibran hasta tener el etiquetado manual.
+  - Los camarones casi transparentes se tratan como un problema de **visibilidad**, no de edad. Excluir
+    DB4/DB5 queda como decisión de alcance del equipo.
+  - CLIP (clasificación por texto) se deja para un notebook 05, solo para las marcas que fallen, usando el
+    etiquetado manual como verdad.
+- **No se ejecutó** (a pedido del equipo): solo se comprobó estáticamente (sintaxis, nombres definidos,
+  estructura). La ejecución oficial la hace el equipo; puede tardar varios minutos (5.507 fotos).
+
 ---
 
 ## Conclusiones (completar al final)

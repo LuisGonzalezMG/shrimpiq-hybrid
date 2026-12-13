@@ -9,6 +9,8 @@ estimación de pesos, la conciliación con peso agregado y el pesaje selectivo, 
 2. `notebooks/01_exploracion.ipynb` — F0.5.1 carga, F0.5.2 limpieza, F0.5.3 EDA → `data/processed/`
 3. `notebooks/02_regresion.ipynb` — F0.5.4 modelos base (E01, E02) → `results/`
 4. `notebooks/03_hibrido_selectivo.ipynb` — F0.5.5–F0.5.8 conciliación, incertidumbre, pesaje selectivo
+5. `notebooks/04_eda_imagenes.ipynb` — inicio de F0.5.9: calidad de las 5.507 fotos y selección de aptas.
+   Requiere las imágenes descomprimidas en `data/raw/DATASET/DB1 … DB5` (fuera de git)
 
 ### Local (recomendado)
 
@@ -34,6 +36,7 @@ Subir `research/` a Drive, instalar `requirements.txt` y definir la variable de 
 | 01_exploracion | **hecho** (13/12/2026) · conclusiones en `docs/bitacora_y_conclusiones.md` |
 | 02_regresion | **hecho** (13/12/2026) · M1/M2 y conclusiones en `docs/bitacora_y_conclusiones.md` |
 | 03_hibrido_selectivo | **hecho** (13/12/2026) · resultados y recomendación en `docs/bitacora_y_conclusiones.md` |
+| 04_eda_imagenes | preparado, pendiente de ejecutar (13/12/2026) |
 | Resumen 1–2 páginas | pendiente |
 
 ## Reglas
