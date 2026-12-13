@@ -1,0 +1,18 @@
+{
+  "notebook": "03_hibrido_selectivo.ipynb",
+  "ejecutado": "2026-12-13T15:05:40",
+  "python": "3.12.14",
+  "plataforma": "Windows-11-10.0.22621-SP0",
+  "nucleos": 16,
+  "seed": 42,
+  "versiones": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "sklearn": "1.10.0",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2"
+  },
+  "duracion_s": 103.2
+}
