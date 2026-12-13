@@ -67,6 +67,16 @@ research/.venv/Scripts/python.exe -m nbstripout --status
 
 Debe decir `nbstripout is installed in repository`. Más abajo se explica [por qué](#notebooks).
 
+### 5. GitHub CLI (recomendado)
+
+Permite crear issues y PRs desde la terminal y usar el atajo [`scripts/tarea.py`](#atajo-scriptstareapy).
+
+```bash
+winget install --id GitHub.cli      # macOS: brew install gh
+```
+
+Cierra y abre la terminal, y luego `gh auth login` (*GitHub.com → HTTPS → Login with a web browser*).
+
 ## El día a día
 
 ### 1. Elegir o crear una tarea
@@ -160,6 +170,35 @@ git switch main
 git pull
 git branch -d feat/12-formulario-lote
 ```
+
+## Atajo: `scripts/tarea.py`
+
+Los pasos 1–7 de arriba en tres comandos. Requiere GitHub CLI ([preparación, paso 5](#5-github-cli-recomendado)).
+Se ejecuta desde la raíz del repo con cualquier Python 3.9+, por ejemplo `research/.venv/Scripts/python.exe`.
+
+```bash
+# 1. Crea el issue (asignado a ti, etiqueta "tarea") y la rama research/<n>-preparar-notebook-03 desde main actualizado
+python scripts/tarea.py nueva "Preparar notebook 03" --tipo research --hecho "corre de inicio a fin" --hecho "conclusiones en la bitácora"
+
+# 2. ...trabajas... y luego: commit con "Refs #n", push y PR con "Closes #n" (si el PR ya existe, solo lo actualiza)
+python scripts/tarea.py subir "feat(research): agregar notebook 03" research/notebooks/03_hibrido_selectivo.ipynb research/docs/bitacora_y_conclusiones.md
+
+# 3. Con el PR aprobado: squash and merge, borra la rama (en GitHub y local), vuelve a main y lo actualiza
+python scripts/tarea.py terminar
+```
+
+| Comando | Opciones útiles |
+|---|---|
+| `nueva "título"` | `--tipo feat\|fix\|docs\|research\|chore`, `--descripcion`, `--hecho` (repetible), `--etiqueta error`, `--sin-issue` para cambios menores |
+| `subir "mensaje" [archivos]` | `--cuerpo`, `--porque`, `--probar` (rellenan el PR), `--borrador` |
+| `terminar` | Falla con un aviso si falta la aprobación o un chequeo está en rojo |
+| `estado` | Muestra rama, issue, cambios pendientes y PRs |
+
+- Valida que el mensaje siga Conventional Commits antes de hacer el commit.
+- Nunca hace `git add .`: incluye solo los archivos que indicas (o los que ya preparaste con `git add`).
+- `--simular` delante de cualquier comando muestra lo que haría sin ejecutar nada:
+  `python scripts/tarea.py --simular nueva "Prueba"`.
+- Después de `subir`, el PR se puede editar en la web o con `gh pr edit`.
 
 ## Cómo revisar el PR de un compañero
 
