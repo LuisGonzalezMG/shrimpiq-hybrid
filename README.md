@@ -7,7 +7,7 @@
 ![AWS Amplify](https://img.shields.io/badge/AWS-Amplify-FF9900?logo=awsamplify&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 
-[Problema](#el-problema) · [Qué construimos](#qué-construimos) · [Estado](#estado-actual) · [Empezar](#empezar) · [Estructura](#estructura-del-repositorio)
+[Problema](#el-problema) · [Qué construimos](#qué-construimos) · [Estado](#estado-actual) · [Empezar](#empezar) · [Colaborar](#colaborar) · [Estructura](#estructura-del-repositorio)
 
 > [!NOTE]
 > Proyecto para el hackathon **AWS Amplify your Ideas** (categoría `#workplace-efficiency`).
@@ -85,6 +85,18 @@ Abrir `research/notebooks/01_exploracion.ipynb`, elegir el kernel **ShrimpIQ (py
 
 Pendiente. Se creará en `app/` con AWS Amplify y esta sección explicará cómo ejecutarla y desplegarla.
 
+## Colaborar
+
+Somos un equipo de 4 personas y cualquiera puede cambiar cualquier parte del proyecto. Todo cambio
+entra a `main` mediante un Pull Request aprobado por otra persona del equipo.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): cómo preparar el entorno, crear ramas, abrir y revisar PRs, y resolver conflictos.
+- [docs/configuracion_github.md](docs/configuracion_github.md): configuración del repositorio en GitHub (solo administración).
+
+> [!IMPORTANT]
+> Antes de tu primer commit, activa la limpieza automática de notebooks (`nbstripout`), como indica el
+> [paso 4 de CONTRIBUTING.md](CONTRIBUTING.md#4-activar-la-limpieza-automática-de-notebooks-obligatorio).
+
 ## Estructura del repositorio
 
 ```
@@ -95,8 +107,11 @@ shrimpiq-hybrid/
 │   ├── results/               métricas, predicciones y figuras
 │   └── docs/                  bitácora y conclusiones
 ├── docs/
-│   └── hackathon/             requisitos del reglamento y evidencia del Agent Toolkit
+│   ├── hackathon/             requisitos del reglamento y evidencia del Agent Toolkit
+│   └── configuracion_github.md   reglas del repositorio en GitHub
 ├── app/                       (por crear) PWA en AWS Amplify
+├── .github/                   plantillas de PR e issues, chequeos automáticos
+├── CONTRIBUTING.md            guía de trabajo en equipo
 └── LICENSE                    Apache-2.0
 ```
 
