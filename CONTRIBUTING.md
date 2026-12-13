@@ -69,7 +69,7 @@ Debe decir `nbstripout is installed in repository`. Más abajo se explica [por q
 
 ### 5. GitHub CLI (recomendado)
 
-Permite crear issues y PRs desde la terminal y usar el atajo [`scripts/tarea.py`](#atajo-scriptstareapy).
+Permite crear issues y PRs desde la terminal ([atajo con `gh`](#atajo-con-gh)).
 
 ```bash
 winget install --id GitHub.cli      # macOS: brew install gh
@@ -171,34 +171,30 @@ git pull
 git branch -d feat/12-formulario-lote
 ```
 
-## Atajo: `scripts/tarea.py`
+## Atajo con `gh`
 
-Los pasos 1–7 de arriba en tres comandos. Requiere GitHub CLI ([preparación, paso 5](#5-github-cli-recomendado)).
-Se ejecuta desde la raíz del repo con cualquier Python 3.9+, por ejemplo `research/.venv/Scripts/python.exe`.
+Los pasos 1–7 sin salir de la terminal. Requiere GitHub CLI ([preparación, paso 5](#5-github-cli-recomendado)).
 
 ```bash
-# 1. Crea el issue (asignado a ti, etiqueta "tarea") y la rama research/<n>-preparar-notebook-03 desde main actualizado
-python scripts/tarea.py nueva "Preparar notebook 03" --tipo research --hecho "corre de inicio a fin" --hecho "conclusiones en la bitácora"
+# 1. Issue (te devuelve el número, p. ej. #12) y rama desde main actualizado
+gh issue create --title "Preparar notebook 03" --label tarea --assignee "@me" --body "Qué hay que hacer y cuándo está terminado"
+git switch main && git pull
+git switch -c research/12-notebook-03
 
-# 2. ...trabajas... y luego: commit con "Refs #n", push y PR con "Closes #n" (si el PR ya existe, solo lo actualiza)
-python scripts/tarea.py subir "feat(research): agregar notebook 03" research/notebooks/03_hibrido_selectivo.ipynb research/docs/bitacora_y_conclusiones.md
+# 2. Commit (solo los archivos del cambio), push y PR
+git add research/notebooks/03_hibrido_selectivo.ipynb
+git commit -m "feat(research): agregar notebook 03"
+git push -u origin research/12-notebook-03
+gh pr create --fill --body "Closes #12"
 
-# 3. Con el PR aprobado: squash and merge, borra la rama (en GitHub y local), vuelve a main y lo actualiza
-python scripts/tarea.py terminar
+# 3. Con el PR aprobado: squash, borrar la rama y volver a main
+gh pr merge --squash --delete-branch
+git switch main && git pull
 ```
 
-| Comando | Opciones útiles |
-|---|---|
-| `nueva "título"` | `--tipo feat\|fix\|docs\|research\|chore`, `--descripcion`, `--hecho` (repetible), `--etiqueta error`, `--sin-issue` para cambios menores |
-| `subir "mensaje" [archivos]` | `--cuerpo`, `--porque`, `--probar` (rellenan el PR), `--borrador` |
-| `terminar` | Falla con un aviso si falta la aprobación o un chequeo está en rojo |
-| `estado` | Muestra rama, issue, cambios pendientes y PRs |
-
-- Valida que el mensaje siga Conventional Commits antes de hacer el commit.
-- Nunca hace `git add .`: incluye solo los archivos que indicas (o los que ya preparaste con `git add`).
-- `--simular` delante de cualquier comando muestra lo que haría sin ejecutar nada:
-  `python scripts/tarea.py --simular nueva "Prueba"`.
-- Después de `subir`, el PR se puede editar en la web o con `gh pr edit`.
+> [!TIP]
+> En VS Code, el botón ✨ del cuadro de mensaje de *Control de código fuente* propone un mensaje de commit
+> a partir de tus cambios. Revísalo antes de usarlo: debe seguir el formato `tipo(área): descripción`.
 
 ## Cómo revisar el PR de un compañero
 
