@@ -167,6 +167,118 @@ M1 = `lineal`, como referencia. Grupos sintéticos dentro de cada DB, con el tes
 Además de los grupos de test, probar la conciliación en un escenario de transferencia entre granjas,
 donde el sesgo por lote es real.
 
+### 2026-12-13 — 03_hibrido_selectivo preparado
+- Creado `notebooks/03_hibrido_selectivo.ipynb` (F0.5.5–F0.5.8), sin salidas. Se probó en una copia fuera del
+  proyecto: corre de principio a fin en unos 2 minutos, sin errores, y dos ejecuciones dan resultados idénticos
+  byte a byte. Conserva intactas las filas del 02 en `metricas.csv` y `predicciones.csv`.
+- Diseño (guía, pág. 7–8, y decisiones del 02):
+  - E01, M1 = `lineal`, M2 = `random_forest` (leídos de `seleccion_modelos_02.json`), partición de `particiones.csv`.
+  - Métodos M0–M5 de la guía, más **M3_M1** (lineal + conciliación proporcional), para comprobar si con
+    conciliación basta el modelo sencillo. Para conciliar M1 se recorta a 0,5 g (decisión pendiente del 02,
+    pregunta 7); M1 sin conciliar queda como referencia.
+  - Lotes sintéticos de ≈ 5 ejemplares **dentro de cada DB**, disjuntos en cada repetición.
+  - Calibración solo en `dev`: CV agrupada (`StratifiedGroupKFold`, 5 × 5) que retira lotes enteros, de modo que
+    el modelo nunca vio a ningún integrante del lote. De ahí salen β de M4, los intervalos conformales
+    (relativos, al 90 %) de M2, M3 y M4 calibrando el procedimiento completo, y la elección del mejor híbrido
+    (M3 salvo que M4 mejore más de 1 EE). Todo se guarda en `seleccion_03.json` antes del test.
+  - Clases ilustrativas: conteos de piezas por kg de camarón entero (20/30 … >150), fijadas antes de evaluar.
+  - Test: 30 agrupaciones con semilla fija. Robustez: tamaño de lote (3/5/10), ruido en la longitud
+    (σ 0–0,5 cm) y error de la balanza del total (σ 0–5 %). Transferencia entre granjas con lotes de hasta 25.
+- **Cambio de método durante la preparación (documentado por transparencia):** en la primera prueba, la regla M5
+  pesaba el 100 % de los ejemplares. Hay dos causas estructurales, que también se ven en `dev`: (1) un intervalo
+  al 90 % (±16 %) es casi tan ancho como una clase (30/40 va de 25 a 33,3 g); (2) la semiamplitud no se reducía
+  al ir pesando, aunque con el peso total exacto el último pendiente queda determinado. Corrección: `q` se
+  calibra en `dev` según el número de pendientes (con 1 pendiente, q = 0), y la regla se informa al 90 %
+  (la de la guía, principal) y, como sensibilidad, al 80 % y al 50 %. Esa prueba se hizo en una copia temporal
+  que incluía el test. No se cambió nada más: ni la regla de selección, ni las clases, ni los tamaños de lote.
+- Pendiente: ejecución oficial y respuestas a la sección 10 del notebook.
+
+### 2026-12-13 — 03_hibrido_selectivo ejecutado
+- Ejecutado: `03_hibrido_selectivo.ipynb` completo (15:05, 103 s, Python 3.12.14, seed 42). Resultados idénticos
+  byte a byte a las ejecuciones de prueba (9 CSV + `seleccion_03.json`).
+- Fuga: 25 pliegues de la CV agrupada en dev sin cruce de ejemplares ni de lotes; ningún lote validado pertenece
+  a una DB ausente del entrenamiento. Calibración y elección del híbrido guardadas antes del test.
+- Lotes: 24 por repetición en dev y 8 en test (tamaño medio 5,3–5,4).
+
+**1. Conciliación vs. modelo individual.** En test, M3 (híbrido elegido) baja el MAE de M2 de 1,92 a 1,70 g
+(−0,22 g, IC 95 % [−0,46; −0,002]; mejora el 60 % de los ejemplares). Es una mejora pequeña y el IC roza el 0;
+además, el bootstrap por ejemplares es algo optimista porque los ejemplares de un lote no son independientes.
+En dev es igual: 2,07 → 1,80 g. Frente a M0 (que también usa el peso total) la mejora es clara: 2,64 → 1,70 g
+(IC [−1,54; −0,40]). El error de clase baja de 25,6 % (M2) a 22,6 % (M3) y el F1 macro sube de 0,67 a 0,77.
+
+**2. Sesgo por lote.** Con lotes de una sola DB, el sesgo medio por DB de M0/M3/M4 es 0 **por construcción**
+(el lote suma su peso real), así que no prueba nada por sí solo. La evidencia está en el error: en DB1, la granja
+desplazada, el MAE relativo pasa de 11,3 % a 7,8 % en dev y de 7,7 % a 4,1 % en test. En las demás DB la mejora
+es pequeña (DB2 7,4 → 6,7 %, DB4 8,9 → 7,1 % en test), y en DB5 empeora algo en test (7,6 → 8,2 %; solo 5
+ejemplares). Confirma la hipótesis del 02: la conciliación rinde donde hay sesgo de lote.
+
+**3. M3 vs. M4.** Se eligió M3: en dev, M4 no lo mejora (1,806 frente a 1,795 g; 1 EE = 0,034 g). β = 0,77.
+En test, M4 tampoco gana (1,72 g; diferencia con M2 sin IC claro). La ponderación por incertidumbre no aporta
+con estos datos.
+
+**4. ¿Basta el modelo sencillo?** Sí, y es el hallazgo más llamativo. **M3_M1** (lineal recortado a 0,5 g +
+conciliación) es el mejor método en todas las evaluaciones: dev 1,65 g, test 1,58 g (−0,34 g frente a M2,
+IC [−0,65; −0,03]), y en transferencia 6,7 % y 6,2 %, frente a 8,5 % y 10,7 % de M3. Explicación probable:
+el Random Forest aplana las diferencias de talla dentro de un lote, y la conciliación solo corrige el nivel.
+El lineal conserva la pendiente y la conciliación le quita el sesgo. **No se adopta todavía:** no era candidato
+en la regla fijada antes de evaluar (M3 vs. M4). Propuesta: tomarlo como hipótesis principal para la siguiente
+fase y confirmarlo con datos nuevos (mini-dataset propio).
+
+**5. Incertidumbre.** Intervalos relativos al 90 %: ±17,5 % (M2), ±16,3 % (M3), ±16,4 % (M4). Cobertura:
+- Test: 95,4 / 94,9 / 95,0 %, algo conservadora frente al 90 % nominal (n = 43).
+- Transferencia, sin calibrar en la granja de destino: M2 baja a 67–68 %; M3/M4 la recuperan en parte
+  (80–87 %), porque la conciliación elimina el desplazamiento de nivel.
+
+**6. Pesaje selectivo (test, lotes de ≈ 5).**
+- Regla al 90 % (la de la guía): pesa el 82 % y deja 0 errores. En la práctica pesa todos menos uno, porque un
+  intervalo de ±16 % es casi tan ancho como una clase. Ahorro real: un pesaje por lote.
+- Al 80 %: pesa el 78 %, sin errores de clase.
+- Al 50 %: pesa el 62 % con 1,1 % de error de clase, frente al 6,8 % de la revisión aleatoria con el mismo número
+  de pesajes (en dev: 56 % pesado, 4,1 % frente a 9,2 %).
+- **La prioridad gana claramente al azar** a igual presupuesto (curva: con ~37 % pesado, 9,3 % frente a 15,5 % de
+  error de clase; MAE 0,87 frente a 1,02 g).
+- La actualización del peso residual aporta sobre todo en gramos: con cualquier presupuesto, el MAE es menor que
+  pesar sin conciliar (con ~19 % pesado, 1,38 frente a 1,64 g). En error de clase, pesar sin conciliar gana con
+  1 pesaje por lote (14,5 % frente a 18,4 %), pero el híbrido gana desde ~35 % pesado.
+- Pesar todo nunca hace falta: con el peso total exacto, el último ejemplar queda determinado.
+
+**7. Robustez.**
+- Tamaño de lote: con lotes más pequeños el híbrido se equivoca menos (MAE de M3 1,53 / 1,70 / 1,78 g con ≈ 3 /
+  5 / 10), porque el peso total informa más por ejemplar.
+- Ruido en la longitud: la ventaja de M3 sobre M2 se mantiene en MAE (1,73 frente a 1,96 g con σ = 0,1 cm;
+  1,93 frente a 2,19 g con 0,3 cm), pero con σ = 0,5 cm el MAE de M3 (2,42) se acerca al de M0 (2,64) y la
+  cobertura cae al 81 %. En error de clase, la ventaja desaparece ya con σ = 0,1 cm (27,3 % frente a 26,3 %).
+  **Requisito para la visión: error típico de longitud ≤ 0,2–0,3 cm** (≈ 2–3 % de un camarón de granja).
+- Balanza del total: hasta σ = 2 % apenas afecta (MAE de M3 1,74 g); con 5 % (2,00 g) M3 ya es peor que M2
+  (1,92 g). **La balanza del lote debe tener un error menor de ~2–4 %.**
+
+**8. Transferencia entre granjas.** El híbrido mejora mucho a M2, que aquí es peor que la media:
+- granja 2 → granja 1: MAE relativo 12,4 % (M2) → 8,5 % (M3); M0 11,8 %. 23 % de los ejemplares de destino
+  quedan fuera del rango de longitudes de origen.
+- granja 1 → granja 2: 15,6 % → 10,7 % (M3), 10,1 % (M4); M0 12,1 %. 8 % fuera de rango.
+- El tamaño de lote apenas cambia el resultado (≈ 5 a 25: 8,5 → 8,9 %).
+- En error de clase, M3 (38–45 %) no mejora a M0 (32–37 %): sin un buen modelo individual, la conciliación
+  corrige el total pero no ordena bien los ejemplares. M3_M1 sí lo hace (22–27 %).
+- Con lotes grandes, la regla al 90 % pesa el 90–96 %, porque `q` solo está calibrado hasta 6 pendientes y se
+  extrapola. La regla al 50 % deja 0–3 % de error de clase, frente al 5–12 % de la revisión aleatoria.
+
+**9. Limitaciones.**
+- Lotes pequeños (≈ 5–25) frente a ~100 ejemplares en una muestra de planta.
+- Peso total simulado (suma de pesos reales, sin error salvo en la prueba de robustez).
+- Longitudes manuales, no medidas por visión.
+- Clases ilustrativas, no validadas con una planta.
+- Test pequeño (43 ejemplares; 5 en DB1, DB4 y DB5) y bootstrap optimista por la dependencia dentro del lote.
+- Camarón de cultivo vivo o recién muerto, no poscosecha.
+- La regla M5 se revisó durante la preparación (ver entrada anterior).
+
+**10. Recomendación: continuar, reformulando.** La conciliación con el peso del lote funciona y es más útil
+justo donde el modelo individual falla (otra granja u otro proveedor). El pesaje selectivo por prioridad gana al
+azar. Pero el ahorro de pesajes es modesto mientras el error individual sea de ±15 %. Reformulación propuesta:
+1. Base = lineal (o alométrico) + conciliación: hipótesis a confirmar.
+2. Medir el error real de longitud por visión frente al requisito de ≤ 0,2–0,3 cm.
+3. Obtener un peso agregado real con un mini-dataset propio de bandejas con regla y peso total.
+4. Usar la regla de pesaje con un nivel de intervalo acordado con el usuario (el 50 % equilibra pesajes y errores).
+
 ---
 
 ## Conclusiones (completar al final)

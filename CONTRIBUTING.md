@@ -167,9 +167,15 @@ En tu computadora:
 
 ```bash
 git switch main
-git pull
-git branch -d feat/12-formulario-lote
+git pull --prune                         # trae el commit fusionado y olvida las ramas borradas en GitHub
+git branch -D feat/12-formulario-lote    # borra tu copia local de la rama
 ```
+
+Se usa `-D` (mayúscula) porque el squash crea en `main` un commit **nuevo** con el mismo contenido que tu rama.
+Git no reconoce que tus commits originales ya están incluidos y `-d` (minúscula) respondería `not fully merged`.
+Es seguro mientras el PR aparezca como **Merged** en GitHub.
+
+En el gráfico de VS Code verás tu rama "colgando" al lado de `main` hasta que la borres: es normal después de un squash.
 
 ## Atajo con `gh`
 
