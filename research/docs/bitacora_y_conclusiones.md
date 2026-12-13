@@ -109,6 +109,64 @@ DB2 49/58, DB3 43/50, DB4 20/20, DB5 20/20): es el n máximo para la etapa visua
   La regla de selección no se cambió tras ver los resultados de prueba.
 - Pendiente: ejecución oficial y respuestas a la sección 10 del notebook.
 
+### 2026-12-13 — 02_regresion ejecutado
+- Ejecutado: `02_regresion.ipynb` completo (13:02, 186 s, Python 3.12.14, seed 42). Los resultados son
+  idénticos byte a byte a las dos ejecuciones de prueba: partición y métricas reproducibles.
+- Partición: 127 dev / 43 test (E02: 110 / 38). El test no contiene los 3 ejemplares pequeños de DB2
+  (4,0 / 6,4 / 7,5 cm), que quedaron en dev.
+- Fuga: 25 pliegues × 3 experimentos (+ 75 de sensibilidad) comprobados sin cruce de `specimen_id`;
+  dev y test disjuntos.
+
+**1. Ganador en CV.** E01: M1 = `lineal` (MAE 2,69 g), M2 = `random_forest` (2,13 ± 0,03 g).
+E01_148 y E02: M1 = `alometrico`, M2 = `svr`. Los tres modelos flexibles (SVR, RF, LightGBM) empatan en
+la práctica (diferencias ≤ 0,05 g, del orden del ruido entre repeticiones), pero todos superan a lineal y
+alométrico en ~0,5 g (≈ 20 %), muy por encima del ruido. En E01 el alométrico es el peor modelo con
+predictores (2,82 g) por un solo motivo: sobrestima DB1 un +21,6 %. Sin DB1 (E01_148) queda cerca del mejor (1,94 g).
+
+**2. Cefalotórax.** No aporta. Comparación pareada E02 − E01_148: todos los IC 95 % incluyen el 0
+(SVR −0,08 g [−0,22; +0,05]; RF −0,005 g). Basta con la longitud, que es la medida más fácil de obtener por visión.
+
+**3. Sesgo por DB.** Con el modelo lineal el sesgo por lote es grande: DB1 +10,8 %, DB2 −6,6 %,
+DB3 −4,2 %, DB4 +23,8 %, DB5 +29,0 %. Los modelos flexibles lo eliminan en DB2–DB5 (±2 %), pero **no en DB1**:
+RF +7,7 %, SVR +8,0 %, LightGBM +7,1 %, alométrico +21,6 %. DB1 es la granja con otra relación longitud–peso
+(01, pregunta 4). Hipótesis refinada para 03: la conciliación con peso agregado aporta poco cuando el lote
+se parece al entrenamiento, y mucho cuando el lote viene de un origen con otra relación longitud–peso, que
+es el caso normal en planta (cada lote, un proveedor). Implicación de diseño para 03: formar los grupos
+sintéticos **dentro de una misma DB** (un lote real es homogéneo); mezclar DB en un grupo promedia los
+sesgos y escondería justo el efecto que se quiere medir.
+
+**4. Test vs CV.** El test sale algo mejor que la CV en todos los modelos (RF 1,92 g [1,48; 2,40] vs
+2,13 g; lineal 2,31 vs 2,69 g), dentro de los IC. Explicación probable: los ejemplares extremos están en dev,
+no en test. No hay señal de sobreajuste en la selección. SVR es el mejor en test (1,65 g), pero la
+selección ya estaba fijada con la CV y no se cambia. Todos los modelos sobrestiman algo el test (sesgo +0,15 a +1,15 g).
+
+**5. Transferencia.** Misma granja, otro ciclo (DB2 ↔ DB3): 6–8 % de MAE relativo, igual que dentro de
+la CV (~8 %): transfiere bien. DB4 ↔ DB5: 5–6 %. **Entre granjas el modelo apenas mejora a la media**:
+granja 1 → granja 2, media 12,3 % frente a 11,7–15,6 % de los modelos; granja 2 → granja 1, media 12,7 %
+frente a 11–12 % (alométrico 23,5 %). La longitud sola no basta para predecir el peso de otra granja,
+porque su relación longitud–peso está desplazada. Es el argumento más fuerte para calibrar con el peso
+agregado del lote. Extrapolación (sin solapamiento de tallas): ningún modelo es aceptable. Granjas →
+académico: SVR 17 %, alométrico 35 %, RF 45 %, lineal 83 %, LightGBM 113 %. Académico → granjas: alométrico
+32 %, lineal 41 %, SVR/árboles 62–69 % (se quedan planos en el máximo visto). El alométrico es el más
+robusto en ambas direcciones. Para la app: si la talla estimada cae fuera del rango de entrenamiento,
+enviar a pesaje manual (es la regla de M5 de la guía).
+
+**6. Atípicos.** Quitarlos del entrenamiento cambia el MAE entre −0,04 y +0,006 g: despreciable. Se mantienen.
+
+**7. Pesos imposibles.** Solo el modelo lineal predice pesos ≤ 0 (1–2 por repetición en la CV: el
+ejemplar de 4 cm, hasta −19 g). Ni RF ni SVR producen ninguno. Propuesta para 03: M1 = lineal se usa
+solo como referencia de error individual; la conciliación (M3/M4) se aplica sobre M2. Si se concilia M1,
+recortar a un mínimo positivo y documentarlo. **Decisión pendiente del equipo.**
+
+**8. Suelo de error.** En DB4/DB5 el MAE de RF es 0,65 / 0,81 g, unas 2,5–3 veces el error de redondeo
+esperado (≈ 0,25 g de MAE). El redondeo al gramo pesa, pero no domina el error.
+
+**9. Decisión para 03 (propuesta).** Experimento E01 (solo longitud). M2 = `random_forest`, elegido por
+la regla. Nunca predice pesos negativos, pero no extrapola: combinarlo con la regla de fuera de rango.
+M1 = `lineal`, como referencia. Grupos sintéticos dentro de cada DB, con el test fijo de `particiones.csv`.
+Además de los grupos de test, probar la conciliación en un escenario de transferencia entre granjas,
+donde el sesgo por lote es real.
+
 ---
 
 ## Conclusiones (completar al final)
