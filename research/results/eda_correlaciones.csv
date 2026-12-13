@@ -1,0 +1,18 @@
+conjunto,x,y,n,pearson,spearman,pearson_log
+E01 total,length_cm,weight_g,170,0.948,0.881,0.973
+E02 total,length_cm,weight_g,148,0.962,0.903,0.982
+E02 total,cephalothorax_cm,weight_g,148,0.777,0.802,0.82
+E02 total,length_cm,cephalothorax_cm,148,0.857,0.822,0.871
+DB1,length_cm,weight_g,22,0.792,0.902,0.791
+DB2,length_cm,weight_g,58,0.918,0.805,0.985
+DB2,cephalothorax_cm,weight_g,58,0.858,0.527,0.957
+DB2,length_cm,cephalothorax_cm,58,0.907,0.514,0.953
+DB3,length_cm,weight_g,50,0.864,0.732,0.918
+DB3,cephalothorax_cm,weight_g,50,0.771,0.633,0.839
+DB3,length_cm,cephalothorax_cm,50,0.869,0.757,0.89
+DB4,length_cm,weight_g,20,0.919,0.909,0.924
+DB4,cephalothorax_cm,weight_g,20,0.731,0.711,0.738
+DB4,length_cm,cephalothorax_cm,20,0.823,0.785,0.831
+DB5,length_cm,weight_g,20,0.805,0.829,0.763
+DB5,cephalothorax_cm,weight_g,20,0.765,0.799,0.727
+DB5,length_cm,cephalothorax_cm,20,0.891,0.863,0.89

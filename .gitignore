@@ -1,0 +1,35 @@
+# --- Python / notebooks (research/) ---
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Datos originales del dataset (Mendeley, CC BY 4.0): no se redistribuyen;
+# ver research/data/README.md para descargarlos.
+research/data/raw/*
+!research/data/raw/.gitkeep
+
+# --- Node / app web (app/) ---
+node_modules/
+dist/
+build/
+.next/
+coverage/
+*.log
+npm-debug.log*
+
+# --- Secretos y credenciales: NUNCA al repo ---
+.env
+.env.*
+!.env.example
+.secrets/
+*.pem
+.aws/
+
+# --- Editor / sistema ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

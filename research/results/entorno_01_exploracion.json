@@ -1,0 +1,15 @@
+{
+  "notebook": "01_exploracion.ipynb",
+  "ejecutado": "2026-12-13T09:06:49",
+  "python": "3.12.14",
+  "plataforma": "Windows-11-10.0.22621-SP0",
+  "seed": 42,
+  "versiones": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "sklearn": "1.10.0",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2"
+  }
+}

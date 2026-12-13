@@ -1,0 +1,15 @@
+db,variable,n,max_decimales,pct_enteros,resolucion_aprox,media,error_redondeo_relativo_%
+DB1,length_cm,22,2,4.5,0.01,12.056,0.04
+DB1,weight_g,22,0,100.0,1.0,30.909,1.62
+DB2,length_cm,58,1,22.4,0.1,11.166,0.45
+DB2,cephalothorax_cm,58,2,1.7,0.01,3.346,0.15
+DB2,weight_g,58,0,100.0,1.0,30.31,1.65
+DB3,length_cm,50,1,26.0,0.1,11.248,0.44
+DB3,cephalothorax_cm,50,2,4.0,0.01,3.368,0.15
+DB3,weight_g,50,1,98.0,0.1,30.49,0.16
+DB4,length_cm,20,2,10.0,0.01,8.205,0.06
+DB4,cephalothorax_cm,20,2,10.0,0.01,2.976,0.17
+DB4,weight_g,20,0,100.0,1.0,8.95,5.59
+DB5,length_cm,20,2,0.0,0.01,8.269,0.06
+DB5,cephalothorax_cm,20,2,10.0,0.01,2.958,0.17
+DB5,weight_g,20,0,100.0,1.0,9.0,5.56
